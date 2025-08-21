@@ -1,0 +1,25 @@
+<launch>
+    <!-- Nó da câmera USB -->
+    <node pkg="usb_cam" type="usb_cam_node" name="usb_cam">
+        <param name="video_device" value="/dev/video0"/>
+        <param name="image_width" value="640"/>
+        <param name="image_height" value="480"/>
+        <param name="pixel_format" value="yuyv"/>
+        <param name="io_method" value="mmap"/>
+        <param name="framerate" value="30"/>
+    </node>
+
+    <!-- RTAB-Map com detecção de ArUco habilitada -->
+    <node pkg="rtabmap_ros" type="rtabmap" name="rtabmap" output="screen">
+        <param name="frame_id" value="base_link"/>
+        <param name="subscribe_depth" type="bool" value="false"/>
+        <param name="subscribe_rgb" type="bool" value="true"/>
+        <!-- Ativa detecção de marcadores -->
+        <param name="MarkerDetection/Enabled" type="bool" value="true"/>
+        <!-- Publica imagem com marcadores desenhados -->
+        <param name="MarkerDetection/PublishMarkedImage" type="bool" value="true"/>
+        <remap from="rgb/image" to="/usb_cam/image_raw"/>
+        <remap from="rgb/camera_info" to="/usb_cam/camera_info"/>
+    </node>
+</launch>
+
